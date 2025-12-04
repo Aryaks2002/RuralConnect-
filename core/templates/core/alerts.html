@@ -1,0 +1,41 @@
+{% extends 'core/base.html' %}
+{% load alert_tags %}
+
+{% block content %}
+<div class="container mx-auto py-8">
+    <h1 class="text-3xl font-bold mb-6 text-center">Village Alerts & Events</h1>
+    {% regroup events by event_type as event_groups %}
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        {% for group in event_groups %}
+        <div>
+            <h2 class="text-xl font-semibold mb-4 {{ group.grouper|alert_color }}">
+                {% if group.grouper == 'meeting' %}<span class="inline-block mr-2">📢</span>Public Meetings{% endif %}
+                {% if group.grouper == 'health' %}<span class="inline-block mr-2">🩺</span>Health Camps{% endif %}
+                {% if group.grouper == 'education' %}<span class="inline-block mr-2">📚</span>Educational Events{% endif %}
+                {% if group.grouper == 'emergency' %}<span class="inline-block mr-2">⚠️</span>Emergency Alerts{% endif %}
+            </h2>
+            <div class="space-y-4">
+                {% for event in group.list %}
+                <div class="rounded-lg shadow p-4 border-l-4 {{ event.event_type|alert_border }} bg-white flex flex-col gap-2">
+                    <div class="flex items-center gap-2">
+                        {% if event.is_urgent %}
+                            <span class="text-red-600 font-bold animate-pulse">URGENT</span>
+                        {% endif %}
+                        <span class="font-bold text-lg">{{ event.title }}</span>
+                    </div>
+                    <div class="text-gray-700">{{ event.description }}</div>
+                    <div class="flex flex-wrap gap-4 text-sm text-gray-500">
+                        <span><strong>Date:</strong> {{ event.date }}</span>
+                        <span><strong>Time:</strong> {{ event.time }}</span>
+                        <span><strong>Location:</strong> {{ event.location }}</span>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="text-gray-400 italic">No events in this category.</div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

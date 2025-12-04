@@ -1,0 +1,217 @@
+{% extends "core/admin/base.html" %}
+
+{% block admin_title %}Admin Dashboard{% endblock %}
+
+{% block admin_content %}
+<div class="container mx-auto px-6 py-8">
+    <!-- Welcome Section -->
+    <div class="bg-white rounded-lg shadow-lg p-8 mb-8">
+        <h1 class="text-3xl font-semibold text-gray-800 mb-4">Welcome to Rural Connect Admin Dashboard</h1>
+        <p class="text-gray-600">Manage and monitor all Rural Connect activities from this central hub.</p>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <!-- Complaints -->
+        <a href="{% url 'core:admin_complaints' %}" class="bg-teal-600 rounded-lg shadow-lg p-6 hover:shadow-xl transition-all hover:bg-teal-700">
+            <div class="flex items-center justify-between">
+                <div class="text-white">
+                    <h2 class="text-2xl font-bold">{{ stats.total_complaints|default:"0" }}</h2>
+                    <p class="text-lg font-semibold">Total Complaints</p>
+                    <p class="text-sm opacity-90 mt-1">{{ stats.pending_complaints|default:"0" }} Pending</p>
+                </div>
+                <div class="text-white opacity-75">
+                    <svg class="h-12 w-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z"/>
+                    </svg>
+                </div>
+            </div>
+        </a>
+
+        <!-- Projects -->
+        <a href="{% url 'core:admin_projects' %}" class="bg-blue-600 rounded-lg shadow-lg p-6 hover:shadow-xl transition-all hover:bg-blue-700">
+            <div class="flex items-center justify-between">
+                <div class="text-white">
+                    <h2 class="text-2xl font-bold">{{ stats.total_projects|default:"0" }}</h2>
+                    <p class="text-lg font-semibold">Total Projects</p>
+                    <p class="text-sm opacity-90 mt-1">{{ stats.ongoing_projects|default:"0" }} Ongoing</p>
+                </div>
+                <div class="text-white opacity-75">
+                    <svg class="h-12 w-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                    </svg>
+                </div>
+            </div>
+        </a>
+
+        <!-- Events -->
+        <a href="{% url 'core:admin_events' %}" class="bg-purple-600 rounded-lg shadow-lg p-6 hover:shadow-xl transition-all hover:bg-purple-700">
+            <div class="flex items-center justify-between">
+                <div class="text-white">
+                    <h2 class="text-2xl font-bold">{{ stats.total_events|default:"0" }}</h2>
+                    <p class="text-lg font-semibold">Total Events</p>
+                    <p class="text-sm opacity-90 mt-1">{{ stats.urgent_events|default:"0" }} Urgent</p>
+                </div>
+                <div class="text-white opacity-75">
+                    <svg class="h-12 w-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                    </svg>
+                </div>
+            </div>
+        </a>
+
+        <!-- Volunteers -->
+        <a href="{% url 'core:admin_volunteers' %}" class="bg-orange-600 rounded-lg shadow-lg p-6 hover:shadow-xl transition-all hover:bg-orange-700">
+            <div class="flex items-center justify-between">
+                <div class="text-white">
+                    <h2 class="text-2xl font-bold">{{ stats.total_volunteers|default:"0" }}</h2>
+                    <p class="text-lg font-semibold">Total Volunteers</p>
+                    <p class="text-sm opacity-90 mt-1">{{ stats.active_volunteers|default:"0" }} Active</p>
+                </div>
+                <div class="text-white opacity-75">
+                    <svg class="h-12 w-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+                    </svg>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <!-- Recent Items Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <!-- Recent Complaints -->
+        <div class="bg-white rounded-lg shadow-lg p-6">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-semibold text-gray-800">Recent Complaints</h3>
+                <a href="{% url 'core:admin_complaints' %}" class="text-blue-600 hover:text-blue-700">View All →</a>
+            </div>
+            <div class="space-y-4">
+                {% for complaint in recent_complaints %}
+                <div class="p-4 bg-gray-50 rounded-lg">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="font-medium text-gray-800">{{ complaint.description|truncatechars:100 }}</p>
+                            <p class="text-sm text-gray-600 mt-1">{{ complaint.created_at|date:"M d, Y" }}</p>
+                        </div>
+                        <span class="px-3 py-1 text-sm rounded-full {% if complaint.status == 'Pending' %}bg-yellow-100 text-yellow-800{% elif complaint.status == 'In Review' %}bg-blue-100 text-blue-800{% elif complaint.status == 'Resolved' %}bg-green-100 text-green-800{% else %}bg-red-100 text-red-800{% endif %}">
+                            {{ complaint.status }}
+                        </span>
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-gray-500 text-center py-4">No recent complaints</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Recent Projects -->
+        <div class="bg-white rounded-lg shadow-lg p-6">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-semibold text-gray-800">Recent Projects</h3>
+                <a href="{% url 'core:admin_projects' %}" class="text-blue-600 hover:text-blue-700">View All →</a>
+            </div>
+            <div class="space-y-4">
+                {% for project in recent_projects %}
+                <div class="p-4 bg-gray-50 rounded-lg">
+                    <div class="flex flex-col">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <p class="font-medium text-gray-800">{{ project.title }}</p>
+                                <p class="text-sm text-gray-600">Budget: ₹{{ project.budget }}</p>
+                            </div>
+                            <span class="px-3 py-1 text-sm rounded-full {% if project.status == 'Not Started' %}bg-gray-100 text-gray-800{% elif project.status == 'In Progress' %}bg-blue-100 text-blue-800{% elif project.status == 'Completed' %}bg-green-100 text-green-800{% else %}bg-yellow-100 text-yellow-800{% endif %}">
+                                {{ project.status }}
+                            </span>
+                        </div>
+                        <div class="mt-2">
+                            <div class="flex items-center">
+                                <div class="w-full bg-gray-200 rounded-full h-2.5">
+                                    <div class="bg-blue-600 h-2.5 rounded-full" style="width: {{ project.progress_percentage }}%"></div>
+                                </div>
+                                <span class="ml-2 text-sm text-gray-600">{{ project.progress_percentage }}%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-gray-500 text-center py-4">No recent projects</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Event Highlights -->
+    <div class="mt-8">
+        <div class="bg-white rounded-lg shadow-lg p-6">
+            <!-- Upcoming Events -->
+            <div class="mb-8">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-xl font-semibold text-gray-800">Upcoming Events</h3>
+                    <a href="{% url 'core:admin_events' %}" class="text-blue-600 hover:text-blue-700">View All →</a>
+                </div>
+                <div class="space-y-4">
+                    {% for event in upcoming_events %}
+                    <div class="p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
+                        <div class="flex justify-between items-start">
+                            <div class="flex-grow">
+                                <div class="flex items-center flex-wrap gap-2">
+                                    <h4 class="font-medium text-gray-800">{{ event.title }}</h4>
+                                    {% if event.is_urgent %}
+                                    <span class="px-2 py-0.5 text-xs bg-red-100 text-red-800 rounded">Urgent</span>
+                                    {% endif %}
+                                    <span class="px-2 py-0.5 text-xs {% if event.is_active %}bg-green-100 text-green-800{% else %}bg-gray-100 text-gray-600{% endif %} rounded-full">
+                                        {{ event.is_active|yesno:"Active,Inactive" }}
+                                    </span>
+                                </div>
+                                <p class="text-sm text-gray-600 mt-1">{{ event.description|truncatechars:100 }}</p>
+                                <p class="text-sm text-gray-500 mt-2">
+                                    {{ event.date|date:"M d, Y" }} at {{ event.time|time:"g:i A" }}
+                                    <span class="mx-1">•</span>
+                                    {{ event.location }}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <p class="text-gray-500 text-center py-4">No upcoming events</p>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Past Events -->
+            <div class="mt-8 pt-8 border-t border-gray-200">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-xl font-semibold text-gray-800">Past Events</h3>
+                </div>
+                <div class="space-y-4">
+                    {% for event in past_events %}
+                    <div class="p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors opacity-75">
+                        <div class="flex justify-between items-start">
+                            <div class="flex-grow">
+                                <div class="flex items-center flex-wrap gap-2">
+                                    <h4 class="font-medium text-gray-800">{{ event.title }}</h4>
+                                    {% if event.is_urgent %}
+                                    <span class="px-2 py-0.5 text-xs bg-red-100 text-red-800 rounded">Urgent</span>
+                                    {% endif %}
+                                    <span class="px-2 py-0.5 text-xs {% if event.is_active %}bg-green-100 text-green-800{% else %}bg-gray-100 text-gray-600{% endif %} rounded-full">
+                                        {{ event.is_active|yesno:"Active,Inactive" }}
+                                    </span>
+                                </div>
+                                <p class="text-sm text-gray-600 mt-1">{{ event.description|truncatechars:100 }}</p>
+                                <p class="text-sm text-gray-500 mt-2">
+                                    {{ event.date|date:"M d, Y" }} at {{ event.time|time:"g:i A" }}
+                                    <span class="mx-1">•</span>
+                                    {{ event.location }}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <p class="text-gray-500 text-center py-4">No past events</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

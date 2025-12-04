@@ -1,0 +1,369 @@
+{% extends 'core/admin/admin_base.html' %}
+
+{% block title %}Manage Projects{% endblock %}
+
+{% block page_title %}Projects Management{% endblock %}
+
+{% block content %}
+<div class="py-6">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 md:px-8">
+        <!-- Header -->
+        <div class="md:flex md:items-center md:justify-between mb-6">
+            <div class="flex-1 min-w-0">
+                <h2 class="text-2xl font-bold leading-7 text-gray-900 sm:text-3xl sm:truncate">Projects Management</h2>
+                <div class="mt-1 flex flex-col sm:flex-row sm:flex-wrap sm:mt-0 sm:space-x-6">
+                    <div class="mt-2 flex items-center text-sm text-gray-500">Total Projects: {{ stats.total_projects }}</div>
+                    <div class="mt-2 flex items-center text-sm text-gray-500">Budget: ₹{{ stats.total_budget|floatformat:2 }}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats -->
+        <dl class="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-4">
+            <!-- Total Projects -->
+            <div class="relative bg-white pt-5 px-4 pb-6 sm:pt-6 sm:px-6 shadow rounded-lg overflow-hidden border border-gray-200">
+                <dt>
+                    <div class="absolute bg-blue-500 rounded-md p-3">
+                        <svg class="h-6 w-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+                        </svg>
+                    </div>
+                    <p class="ml-16 text-sm font-medium text-gray-500 truncate">Total Projects</p>
+                </dt>
+                <dd class="ml-16 flex items-baseline">
+                    <p class="text-2xl font-semibold text-gray-900">{{ stats.total_projects }}</p>
+                </dd>
+            </div>
+
+            <!-- Active Projects -->
+            <div class="relative bg-white pt-5 px-4 pb-6 sm:pt-6 sm:px-6 shadow rounded-lg overflow-hidden border border-gray-200">
+                <dt>
+                    <div class="absolute bg-green-500 rounded-md p-3">
+                        <svg class="h-6 w-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                    <p class="ml-16 text-sm font-medium text-gray-500 truncate">Active Projects</p>
+                </dt>
+                <dd class="ml-16 flex items-baseline">
+                    <p class="text-2xl font-semibold text-gray-900">{{ stats.in_progress }}</p>
+                </dd>
+            </div>
+
+            <!-- Budget Utilization -->
+            <div class="relative bg-white pt-5 px-4 pb-6 sm:pt-6 sm:px-6 shadow rounded-lg overflow-hidden border border-gray-200">
+                <dt>
+                    <div class="absolute bg-yellow-500 rounded-md p-3">
+                        <svg class="h-6 w-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                    <p class="ml-16 text-sm font-medium text-gray-500 truncate">Budget Utilization</p>
+                </dt>
+                <dd class="ml-16 flex items-baseline">
+                    <p class="text-2xl font-semibold text-gray-900">{{ stats.budget_utilization|floatformat:1 }}%</p>
+                </dd>
+            </div>
+
+            <!-- Delayed Projects -->
+            <div class="relative bg-white pt-5 px-4 pb-6 sm:pt-6 sm:px-6 shadow rounded-lg overflow-hidden border border-gray-200">
+                <dt>
+                    <div class="absolute bg-red-500 rounded-md p-3">
+                        <svg class="h-6 w-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                    <p class="ml-16 text-sm font-medium text-gray-500 truncate">Delayed Projects</p>
+                </dt>
+                <dd class="ml-16 flex items-baseline">
+                    <p class="text-2xl font-semibold text-gray-900">{{ stats.delayed_projects }}</p>
+                </dd>
+            </div>
+        </dl>
+    </div>
+
+        <!-- Create Project Form -->
+        <div class="mt-8 bg-white shadow rounded-lg p-6">
+            <h3 class="text-lg font-medium text-gray-900 mb-4">Create New Project</h3>
+            {% if form.errors %}
+            <div class="rounded-md bg-red-50 p-4 mb-4">
+                <div class="flex">
+                    <div class="flex-shrink-0">
+                        <svg class="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.28 7.22a.75.75 0 00-1.06 1.06L8.94 10l-1.72 1.72a.75.75 0 101.06 1.06L10 11.06l1.72 1.72a.75.75 0 101.06-1.06L11.06 10l1.72-1.72a.75.75 0 00-1.06-1.06L10 8.94 8.28 7.22z" clip-rule="evenodd" />
+                        </svg>
+                    </div>
+                    <div class="ml-3">
+                        <h3 class="text-sm font-medium text-red-800">Please correct the following errors:</h3>
+                        <div class="mt-2 text-sm text-red-700">
+                            {% for field in form %}
+                                {% if field.errors %}
+                                <p class="form-error">{{ field.label }}: {{ field.errors|join:", " }}</p>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <form method="post" class="space-y-4" id="projectForm">
+                {% csrf_token %}
+                <input type="hidden" name="form_type" value="create">
+                <div class="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6">
+                    <div class="sm:col-span-4">
+                        <div class="form-group">
+                            <label for="id_title" class="form-label">Project Title*</label>
+                            {{ form.title }}
+                            {% if form.title.help_text %}
+                            <p class="form-help">{{ form.title.help_text }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="sm:col-span-2">
+                        <div class="form-group">
+                            <label for="id_category" class="form-label">Category*</label>
+                            {{ form.category }}
+                            {% if form.category.help_text %}
+                            <p class="form-help">{{ form.category.help_text }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="sm:col-span-6">
+                        <div class="form-group">
+                            <label for="id_description" class="form-label">Description</label>
+                            {{ form.description }}
+                            {% if form.description.help_text %}
+                            <p class="form-help">{{ form.description.help_text }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="sm:col-span-3">
+                        <div class="form-group">
+                            <label for="id_start_date" class="form-label">Start Date*</label>
+                            {{ form.start_date }}
+                            {% if form.start_date.help_text %}
+                            <p class="form-help">{{ form.start_date.help_text }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="sm:col-span-3">
+                        <div class="form-group">
+                            <label for="id_end_date" class="form-label">End Date*</label>
+                            {{ form.end_date }}
+                            {% if form.end_date.help_text %}
+                            <p class="form-help">{{ form.end_date.help_text }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="sm:col-span-2">
+                        <div class="form-group">
+                            <label for="id_budget" class="form-label">Budget*</label>
+                            {{ form.budget }}
+                            {% if form.budget.help_text %}
+                            <p class="form-help">{{ form.budget.help_text }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="sm:col-span-2">
+                        <div class="form-group">
+                            <label for="id_priority" class="form-label">Priority*</label>
+                            {{ form.priority }}
+                            {% if form.priority.help_text %}
+                            <p class="form-help">{{ form.priority.help_text }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="sm:col-span-2">
+                        <div class="form-group">
+                            <label for="id_status" class="form-label">Status*</label>
+                            {{ form.status }}
+                            {% if form.status.help_text %}
+                            <p class="form-help">{{ form.status.help_text }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="sm:col-span-2">
+                        <div class="form-group">
+                            <label for="id_project_manager" class="form-label">Project Manager</label>
+                            {{ form.project_manager }}
+                            {% if form.project_manager.help_text %}
+                            <p class="form-help">{{ form.project_manager.help_text }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="sm:col-span-2">
+                        <div class="form-group">
+                            <label for="id_contractor" class="form-label">Contractor</label>
+                            {{ form.contractor }}
+                            {% if form.contractor.help_text %}
+                            <p class="form-help">{{ form.contractor.help_text }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="sm:col-span-2">
+                        <div class="form-group">
+                            <label for="id_spent_amount" class="form-label">Amount Spent</label>
+                            {{ form.spent_amount }}
+                            {% if form.spent_amount.help_text %}
+                            <p class="form-help">{{ form.spent_amount.help_text }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="sm:col-span-2">
+                        <div class="form-group">
+                            <label for="id_progress_percentage" class="form-label">Progress %</label>
+                            {{ form.progress_percentage }}
+                            {% if form.progress_percentage.help_text %}
+                            <p class="form-help">{{ form.progress_percentage.help_text }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="sm:col-span-2">
+                        <div class="form-group">
+                            <label for="id_beneficiaries" class="form-label">Beneficiaries</label>
+                            {{ form.beneficiaries }}
+                            {% if form.beneficiaries.help_text %}
+                            <p class="form-help">{{ form.beneficiaries.help_text }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="sm:col-span-6">
+                        <div class="form-group">
+                            <label for="id_notes" class="form-label">Additional Notes</label>
+                            {{ form.notes }}
+                            {% if form.notes.help_text %}
+                            <p class="form-help">{{ form.notes.help_text }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-end space-x-3">
+                    <button type="button" class="btn btn-secondary" onclick="document.getElementById('projectForm').reset();">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" />
+                        </svg>
+                        Reset Form
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-8.707l-3-3a1 1 0 00-1.414 0l-3 3a1 1 0 001.414 1.414L9 9.414V13a1 1 0 102 0V9.414l1.293 1.293a1 1 0 001.414-1.414z" clip-rule="evenodd" />
+                        </svg>
+                        Create Project
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Projects List -->
+        <div class="mt-8">
+            <!-- Projects Table -->
+            <div class="mt-8 flex flex-col">
+                <div class="-my-2 -mx-4 overflow-x-auto sm:-mx-6 lg:-mx-8">
+                    <div class="inline-block min-w-full py-2 align-middle md:px-6 lg:px-8">
+                        <div class="overflow-hidden shadow ring-1 ring-black ring-opacity-5 md:rounded-lg">
+                            <table class="min-w-full divide-y divide-gray-300">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th scope="col" class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6">Title</th>
+                                        <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Category</th>
+                                        <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Status</th>
+                                        <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Priority</th>
+                                        <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Progress</th>
+                                        <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Budget</th>
+                                        <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-gray-900">Timeline</th>
+                                        <th scope="col" class="relative py-3.5 pl-3 pr-4 sm:pr-6">
+                                            <span class="sr-only">Actions</span>
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-gray-200 bg-white">
+                                    {% for project in projects %}
+                                    <tr>
+                                        <td class="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">{{ project.title }}</td>
+                                        <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">{{ project.get_category_display }}</td>
+                                        <td class="whitespace-nowrap px-3 py-4 text-sm">
+                                            <span class="inline-flex rounded-full px-2 text-xs font-semibold leading-5
+                                                {% if project.status == 'Not Started' %}bg-gray-100 text-gray-800
+                                                {% elif project.status == 'In Progress' %}bg-blue-100 text-blue-800
+                                                {% elif project.status == 'Completed' %}bg-green-100 text-green-800
+                                                {% elif project.status == 'Delayed' %}bg-red-100 text-red-800
+                                                {% else %}bg-yellow-100 text-yellow-800{% endif %}">
+                                                {{ project.get_status_display }}
+                                            </span>
+                                        </td>
+                                        <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                                            {% if project.priority == 3 %}
+                                                <span class="text-red-600">High</span>
+                                            {% elif project.priority == 2 %}
+                                                <span class="text-yellow-600">Medium</span>
+                                            {% else %}
+                                                <span class="text-green-600">Low</span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                                            <div class="w-full bg-gray-200 rounded-full h-2.5">
+                                                <div class="bg-blue-600 h-2.5 rounded-full" style="width: {{ project.progress_percentage }}%"></div>
+                                            </div>
+                                            <span class="text-xs mt-1">{{ project.progress_percentage }}%</span>
+                                        </td>
+                                        <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                                            <div>Budget: ${{ project.budget }}</div>
+                                            <div class="text-xs">Spent: ${{ project.spent_amount }}</div>
+                                        </td>
+                                        <td class="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                                            <div>Start: {{ project.start_date|date:"M d, Y" }}</div>
+                                            <div>End: {{ project.end_date|date:"M d, Y" }}</div>
+                                        </td>
+                                        <td class="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6">
+                                            <div class="flex justify-end space-x-2">
+                                                <a href="{% url 'edit_project' project.id %}" 
+                                                   class="inline-flex items-center px-3 py-1.5 border border-transparent text-sm font-medium rounded-md text-white bg-blue-500 hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                                                    <svg class="h-4 w-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                                                    </svg>
+                                                    Edit
+                                                </a>
+                                                <form method="post" action="{% url 'delete_project' project.id %}" class="inline-block" 
+                                                      onsubmit="return confirm('Are you sure you want to delete this project? This action cannot be undone.');">
+                                                    {% csrf_token %}
+                                                    <button type="submit" 
+                                                            class="inline-flex items-center px-3 py-1.5 border border-transparent text-sm font-medium rounded-md text-white bg-red-500 hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500">
+                                                        <svg class="h-4 w-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                                                        </svg>
+                                                        Delete
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% empty %}
+                                    <tr>
+                                        <td colspan="8" class="px-3 py-4 text-sm text-gray-500 text-center">No projects found</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content %}

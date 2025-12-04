@@ -1,0 +1,168 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Submit Request/Complaint{% endblock %}
+
+{% block content %}
+<style>
+    .form-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: calc(100vh - 200px);
+        padding: 2rem;
+    }
+
+    .form-box {
+        background-color: #ffffff;
+        padding: 3rem;
+        border-radius: 12px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        width: 100%;
+        max-width: 500px;
+        animation: fadeIn 0.8s ease-in-out;
+    }
+
+        .container {
+            background-color: #ffffff;
+            padding: 3rem;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 500px;
+            box-sizing: border-box;
+            animation: fadeIn 0.8s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            text-align: center;
+            color: #1a202c;  /* text-gray-900 equivalent */
+            margin-bottom: 1.5rem;
+            font-size: 1.875rem;  /* text-3xl */
+            line-height: 2.25rem;
+            font-weight: 700;  /* font-bold */
+            letter-spacing: -0.025em;
+        }
+
+        .form-group { margin-bottom: 1.5rem; position: relative; }
+
+        label { display: block; margin-bottom: 0.5rem; color: #555; font-weight: 600; }
+
+        input[type="text"],
+        input[type="file"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            box-sizing: border-box;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        input[type="text"]:focus,
+        input[type="file"]:focus,
+        textarea:focus,
+        select:focus {
+            border-color: #00897b;
+            outline: none;
+            box-shadow: 0 0 8px rgba(0, 137, 123, 0.2);
+        }
+
+        textarea { resize: vertical; min-height: 120px; }
+
+        /* Submit Button Styles */
+        button[type="submit"] {
+            @apply w-full px-4 py-2 bg-blue-600 text-white font-medium rounded-lg
+                   shadow-sm border border-blue-700
+                   hover:bg-blue-700 hover:border-blue-800 hover:shadow
+                   transition duration-200 ease-in-out !important;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+
+<div class="form-container">
+    <div class="form-box">
+        <h1 class="text-3xl font-bold text-center mb-6 text-gray-900">Submit Request / Complaint</h1>
+        {% if not user.is_authenticated %}
+        <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
+            <p class="text-blue-700">
+                <span class="font-semibold">💡 Tip:</span> 
+                <a href="{% url 'login' %}" class="underline hover:text-blue-800">Log in</a> 
+                to track your complaints and receive updates on their status.
+            </p>
+        </div>
+        {% endif %}
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+        
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert {% if message.tags %}alert-{{ message.tags }}{% endif %} mb-4 p-4 rounded-lg {% if message.tags == 'success' %}bg-green-100 text-green-700{% else %}bg-blue-100 text-blue-700{% endif %}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        {% if tracking_id %}
+            <div class="alert alert-success mb-4 p-4 rounded-lg bg-green-100 text-green-700">
+                Your complaint has been submitted. Your tracking ID is: <strong>{{ tracking_id }}</strong>
+            </div>
+        {% endif %}
+
+        <div class="form-group">
+            <label for="{{ form.name.id_for_label }}">Your Name:</label>
+            {{ form.name }}
+            {% if form.name.errors %}
+                <div class="text-red-500 text-sm mt-1">{{ form.name.errors.0 }}</div>
+            {% endif %}
+        </div>
+        
+        <div class="form-group">
+            <label for="{{ form.category.id_for_label }}">Category:</label>
+            {{ form.category }}
+            {% if form.category.errors %}
+                <div class="text-red-500 text-sm mt-1">{{ form.category.errors.0 }}</div>
+            {% endif %}
+        </div>
+
+        <div class="form-group">
+            <label for="{{ form.description.id_for_label }}">Description:</label>
+            {{ form.description }}
+            {% if form.description.errors %}
+                <div class="text-red-500 text-sm mt-1">{{ form.description.errors.0 }}</div>
+            {% endif %}
+        </div>
+
+        <div class="form-group">
+            <label for="{{ form.image.id_for_label }}">Upload Image (optional):</label>
+            {{ form.image }}
+            {% if form.image.errors %}
+                <div class="text-red-500 text-sm mt-1">{{ form.image.errors.0 }}</div>
+            {% endif %}
+        </div>
+
+        <button type="submit" class="w-full px-6 py-3 bg-blue-600 text-white font-medium rounded-lg
+                   border border-blue-700 shadow-sm
+                   hover:bg-blue-700 hover:border-blue-800 hover:shadow
+                   focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2
+                   transition duration-200 ease-in-out
+                   flex items-center justify-center space-x-2">
+            <span>Submit Complaint</span>
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+        </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

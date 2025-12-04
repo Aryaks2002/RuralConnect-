@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rural Connect - {% block title %}Home{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            200: '#bae6fd',
+                            300: '#7dd3fc',
+                            400: '#38bdf8',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            800: '#075985',
+                            900: '#0c4a6e',
+                        },
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Modern gradient background */
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            min-height: 100vh;
+            margin: 0;
+            background: linear-gradient(
+                135deg,
+                #3b82f6 0%,    /* blue-500 */
+                #8b5cf6 50%,   /* purple-500 */
+                #ec4899 100%   /* pink-500 */
+            );
+            background-attachment: fixed;
+            color: #1f2937;    /* gray-800 for better readability */
+        }
+
+        /* Page wrapper for consistent layout */
+        .page-wrapper {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Content area styling */
+        main {
+            flex: 1;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Card and container backgrounds */
+        .card, 
+        .content-container,
+        nav,
+        footer,
+        .bg-white {
+            background-color: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Smooth scroll behavior */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* Enhanced box shadows for depth */
+        .shadow-card {
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1),
+                       0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        /* Gradient text effect */
+        .gradient-text {
+            background: linear-gradient(
+                to right,
+                #3b82f6,    /* blue-500 */
+                #8b5cf6     /* purple-500 */
+            );
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        /* Container with glass effect */
+        .glass-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(8px);
+            border-radius: 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+        }
+
+        /* Common card styles */
+        .card {
+            @apply bg-white rounded-lg shadow-sm hover:shadow-md transition-shadow duration-300 overflow-hidden;
+        }
+
+        /* Button styles */
+        .btn {
+            @apply px-4 py-2 rounded-lg font-medium transition-all duration-300 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-opacity-50;
+        }
+
+        .btn-primary {
+            @apply bg-primary-600 text-white hover:bg-primary-700 focus:ring-primary-500;
+        }
+
+        .btn-secondary {
+            @apply bg-gray-100 text-gray-800 hover:bg-gray-200 focus:ring-gray-400;
+        }
+
+        .btn-danger {
+            @apply bg-red-600 text-white hover:bg-red-700 focus:ring-red-500;
+        }
+
+        /* Global submit button styles */
+        input[type="submit"],
+        button[type="submit"],
+        .submit-button {
+            @apply w-full px-6 py-3 bg-blue-600 text-white font-semibold rounded-lg
+                   border border-blue-700 shadow-sm
+                   hover:bg-blue-700 hover:border-blue-800 hover:shadow
+                   focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2
+                   transition-all duration-200 ease-in-out
+                   disabled:opacity-50 disabled:cursor-not-allowed !important;
+        }
+
+        /* Submit button loading state */
+        input[type="submit"]:disabled,
+        button[type="submit"]:disabled {
+            @apply opacity-50 cursor-not-allowed;
+        }
+
+        /* Override any existing button styles in forms */
+        form button[type="submit"],
+        form input[type="submit"] {
+            @apply px-6 py-3 bg-blue-600 text-white font-medium rounded-lg
+                   hover:bg-blue-700 hover:shadow-md border-0
+                   focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2
+                   disabled:opacity-50 disabled:cursor-not-allowed
+                   transform transition-all duration-200 ease-in-out !important;
+        }
+
+        /* Form input styles */
+        .form-input {
+            @apply mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary-500 focus:ring-primary-500;
+        }
+
+        .form-label {
+            @apply block text-sm font-medium text-gray-700 mb-1;
+        }
+
+        /* Navigation styles */
+        .nav-link {
+            @apply relative px-3 py-2 text-sm font-medium transition-colors duration-200;
+        }
+
+        .nav-link::after {
+            content: '';
+            @apply absolute bottom-0 left-0 w-0 h-0.5 bg-primary-600 transition-all duration-300;
+        }
+
+        .nav-link:hover::after {
+            @apply w-full;
+        }
+
+        .nav-link.active {
+            @apply text-primary-600;
+        }
+
+        .nav-link.active::after {
+            @apply w-full;
+        }
+
+        /* Animation utilities */
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            @apply w-2;
+        }
+
+        ::-webkit-scrollbar-track {
+            @apply bg-gray-100;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            @apply bg-gray-300 rounded-full hover:bg-gray-400 transition-colors;
+        }
+
+        /* Card hover effect */
+        .hover-lift {
+            @apply transition-all duration-300 hover:-translate-y-1 hover:shadow-lg;
+        }
+
+        /* Form container */
+        .form-container {
+            @apply max-w-md mx-auto bg-white p-8 rounded-xl shadow-md hover:shadow-lg transition-shadow duration-300;
+        }
+    </style>
+</head>
+<body>
+<div class="page-wrapper">
+    <!-- Navigation -->
+    <nav class="shadow-card sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="relative flex items-center justify-between h-16">
+                <!-- Logo and Navigation Links Container -->
+                <div class="flex-1 flex items-center justify-between">
+                    <!-- Logo -->
+                    <div class="flex-shrink-0">
+                        <a href="{% url 'core:home' %}" class="flex items-center">
+                            <span class="text-xl font-bold bg-gradient-to-r from-primary-600 to-primary-500 bg-clip-text text-transparent">
+                                Rural Connect
+                            </span>
+                        </a>
+                    </div>
+
+                    <!-- Desktop Navigation -->
+                    <div class="hidden md:flex md:items-center md:space-x-8">
+                        <a href="{% url 'core:home' %}" 
+                           class="nav-link group {% if nav_items == 'home' %}active{% else %}text-gray-600{% endif %}">
+                            <span class="group-hover:text-primary-600">Home</span>
+                        </a>
+                        {% if user.is_authenticated and not user.is_staff %}
+                            {% with nav_items=request.resolver_match.url_name %}
+                            <a href="{% url 'core:complaints' %}" 
+                               class="nav-link group {% if nav_items == 'complaints' %}active{% else %}text-gray-600{% endif %}">
+                                <span class="group-hover:text-primary-600">Complaints</span>
+                            </a>
+                            <a href="{% url 'core:project_status' %}" 
+                               class="nav-link group {% if nav_items == 'project_status' %}active{% else %}text-gray-600{% endif %}">
+                                <span class="group-hover:text-primary-600">Project Status</span>
+                            </a>
+                            <a href="{% url 'core:alerts' %}" 
+                               class="nav-link group {% if nav_items == 'alerts' %}active{% else %}text-gray-600{% endif %}">
+                                <span class="group-hover:text-primary-600">Events & Alerts</span>
+                            </a>
+                            <a href="{% url 'core:volunteers' %}" 
+                               class="nav-link group {% if nav_items == 'volunteers' %}active{% else %}text-gray-600{% endif %}">
+                                <span class="group-hover:text-primary-600">Volunteer</span>
+                            </a>
+                            {% endwith %}
+                        {% endif %}
+                        <a href="{% url 'core:reviews' %}" 
+                           class="nav-link group {% if nav_items == 'reviews' %}active{% else %}text-gray-600{% endif %}">
+                            <span class="group-hover:text-primary-600">Reviews</span>
+                        </a>
+                    </div>
+
+                    <!-- User Menu -->
+                    <div class="hidden md:flex md:items-center md:space-x-4">
+                        {% if user.is_authenticated %}
+                            <a href="{% if user.is_staff %}{% url 'core:admin_dashboard' %}{% else %}{% url 'core:user_dashboard' %}{% endif %}" 
+                               class="px-3 py-1 rounded-full text-sm font-medium text-gray-700 hover:text-blue-500 hover:underline transition-colors duration-200">
+                                {{ user.get_full_name|default:user.username }}
+                            </a>
+                            {% if user.is_staff %}
+                                <a href="{% url 'core:admin_dashboard' %}" 
+                                   class="inline-flex items-center px-4 py-2 text-sm font-medium text-gray-600 hover:text-primary-600 transition-all duration-200 nav-link">
+                                    Admin Dashboard
+                                </a>
+                            {% else %}
+                                <a href="{% url 'core:user_dashboard' %}" 
+                                   class="inline-flex items-center px-4 py-2 text-sm font-medium text-gray-600 hover:text-primary-600 transition-all duration-200 nav-link">
+                                    My Dashboard
+                                </a>
+                            {% endif %}
+                            <form method="POST" action="{% if user.is_staff %}{% url 'core:admin_logout' %}{% else %}{% url 'core:logout' %}{% endif %}" class="inline">
+                                {% csrf_token %}
+                                <button type="submit" class="inline-flex items-center px-4 py-2 text-sm font-medium text-gray-600 hover:text-red-600 transition-colors duration-200 no-underline">
+                                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                                    </svg>
+                                    Logout
+                                </button>
+                            </form>
+                        {% else %}
+                            <a href="{% url 'core:login' %}" class="btn btn-primary">Login</a>
+                        {% endif %}
+                    </div>
+
+                    <!-- Mobile menu button -->
+                    <div class="flex md:hidden">
+                        <button type="button" 
+                                class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-primary-600 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary-500 transition-colors duration-200"
+                                onclick="toggleMobileMenu()">
+                            <span class="sr-only">Open main menu</span>
+                            <svg class="block h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mobile menu -->
+            <div class="hidden md:hidden" id="mobile-menu">
+                <div class="px-2 pt-2 pb-3 space-y-1">
+                    {% with nav_items=request.resolver_match.url_name %}
+                    <a href="{% url 'core:home' %}" 
+                       class="mobile-nav-link {% if nav_items == 'home' %}bg-primary-50 text-primary-700{% else %}text-gray-600 hover:bg-gray-50 hover:text-primary-600{% endif %}">
+                        Home
+                    </a>
+                    {% if user.is_authenticated and not user.is_staff %}
+                        <a href="{% url 'core:complaints' %}" 
+                           class="mobile-nav-link {% if nav_items == 'complaints' %}bg-primary-50 text-primary-700{% else %}text-gray-600 hover:bg-gray-50 hover:text-primary-600{% endif %}">
+                            Complaints
+                        </a>
+                        <a href="{% url 'core:project_status' %}" 
+                           class="mobile-nav-link {% if nav_items == 'project_status' %}bg-primary-50 text-primary-700{% else %}text-gray-600 hover:bg-gray-50 hover:text-primary-600{% endif %}">
+                            Project Status
+                        </a>
+                        <a href="{% url 'core:alerts' %}" 
+                           class="mobile-nav-link {% if nav_items == 'alerts' %}bg-primary-50 text-primary-700{% else %}text-gray-600 hover:bg-gray-50 hover:text-primary-600{% endif %}">
+                            Events & Alerts
+                        </a>
+                        <a href="{% url 'core:volunteers' %}" 
+                           class="mobile-nav-link {% if nav_items == 'volunteers' %}bg-primary-50 text-primary-700{% else %}text-gray-600 hover:bg-gray-50 hover:text-primary-600{% endif %}">
+                            Volunteer
+                        </a>
+                    {% endif %}
+                    <a href="{% url 'core:reviews' %}" 
+                       class="mobile-nav-link {% if nav_items == 'reviews' %}bg-primary-50 text-primary-700{% else %}text-gray-600 hover:bg-gray-50 hover:text-primary-600{% endif %}">
+                        Reviews
+                    </a>
+                    {% endwith %}
+
+                    <!-- Mobile User Menu -->
+                    <div class="pt-4 pb-3 border-t border-gray-200">
+                        {% if user.is_authenticated %}
+                            <div class="flex items-center px-3">
+                                <div class="space-y-1 w-full">
+                                    <p class="text-sm font-medium text-gray-700">{{ user.get_full_name|default:user.username }}</p>
+                                    {% if user.is_staff %}
+                                        <a href="{% url 'core:admin_dashboard' %}" class="mobile-nav-link text-primary-600 hover:bg-primary-50">
+                                            Admin Dashboard
+                                        </a>
+                                    {% else %}
+                                        <a href="{% url 'core:user_dashboard' %}" class="mobile-nav-link text-primary-600 hover:bg-primary-50">
+                                            My Dashboard
+                                        </a>
+                                    {% endif %}
+                                    <form method="POST" action="{% if user.is_staff %}{% url 'core:admin_logout' %}{% else %}{% url 'core:logout' %}{% endif %}" class="block w-full">
+                                        {% csrf_token %}
+                                        <button type="submit" class="w-full flex items-center px-4 py-2 text-sm font-medium text-gray-600 hover:text-red-600 transition-colors duration-200 no-underline">
+                                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                                            </svg>
+                                            Logout
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        {% else %}
+                            <div class="px-3">
+                                <a href="{% url 'core:login' %}" class="mobile-nav-link text-primary-600 hover:bg-primary-50">
+                                    Login
+                                </a>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <script>
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+    </script>
+
+    <style>
+        /* Mobile Navigation Link Styles */
+        .mobile-nav-link {
+            @apply block px-3 py-2 rounded-md text-base font-medium transition-all duration-200;
+        }
+    </style>
+
+    <!-- Main Content -->
+    <main class="min-h-screen">
+        <!-- Content Container -->
+        <div class="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
+            <!-- Alerts -->
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="mb-4 rounded-lg p-4 {% if message.tags == 'error' %}bg-red-50 text-red-700{% elif message.tags == 'success' %}bg-green-50 text-green-700{% else %}bg-blue-50 text-blue-700{% endif %} fade-in">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+            
+            <!-- Main Content Area -->
+            <div class="space-y-6">
+                {% block content %}{% endblock %}
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-8">
+        <div class="max-w-7xl mx-auto py-12 px-4 sm:px-6 lg:px-8 glass-container mx-4 sm:mx-8 lg:mx-auto">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- About Section -->
+                <div class="space-y-4">
+                    <div class="flex items-center space-x-2">
+                        <span class="text-xl font-bold bg-gradient-to-r from-primary-600 to-primary-500 bg-clip-text text-transparent">
+                            Rural Connect
+                        </span>
+                    </div>
+                    <p class="text-gray-600 text-sm">
+                        Empowering rural communities through technology and connectivity.
+                        Together we can bridge the digital divide and foster sustainable development.
+                    </p>
+                </div>
+                
+                <!-- Quick Links -->
+                <div class="space-y-4">
+                    <h3 class="text-sm font-semibold text-gray-900 uppercase tracking-wider">Quick Links</h3>
+                    <ul class="space-y-2">
+                        <li><a href="{% url 'core:home' %}" class="text-gray-600 hover:text-primary-600 text-sm">Home</a></li>
+                        <li><a href="{% url 'core:complaints' %}" class="text-gray-600 hover:text-primary-600 text-sm">File Complaint</a></li>
+                        <li><a href="{% url 'core:project_status' %}" class="text-gray-600 hover:text-primary-600 text-sm">Project Updates</a></li>
+                        <li><a href="{% url 'core:volunteers' %}" class="text-gray-600 hover:text-primary-600 text-sm">Volunteer</a></li>
+                    </ul>
+                </div>
+
+                <!-- Contact Info -->
+                <div class="space-y-4">
+                    <h3 class="text-sm font-semibold text-gray-900 uppercase tracking-wider">Contact</h3>
+                    <ul class="space-y-2 text-sm text-gray-600">
+                        <li class="flex items-center space-x-2">
+                            <svg class="h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                                <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z" />
+                                <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z" />
+                            </svg>
+                            <span>support@ruralconnect.org</span>
+                        </li>
+                        <li class="flex items-center space-x-2">
+                            <svg class="h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd" />
+                            </svg>
+                            <span>Rural Connect Center</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Copyright -->
+            <div class="mt-8 pt-8 border-t border-gray-200">
+                <p class="text-center text-gray-500 text-sm">
+                    © 2025 Rural Connect. Made with <span class="text-red-500">❤️</span> for rural development.
+                </p>
+            </div>
+        </div>
+    </footer>
+</div>
+</body>
+</html>

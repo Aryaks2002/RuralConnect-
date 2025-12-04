@@ -1,0 +1,148 @@
+{% extends 'core/admin_layout.html' %}
+{% load static %}
+{% load custom_filters %}
+
+{% block title %}Feedback Management{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.11.5/css/dataTables.tailwind.min.css">
+{% endblock %}
+{% block page_title %}Feedback Management{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4">
+    <!-- Statistics Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+        <!-- Total Feedback Card -->
+        <div class="bg-blue-600 rounded-lg shadow p-6 hover:bg-blue-700 transition-colors">
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="text-sm font-medium text-white/75 mb-1">Total Feedback</div>
+                    <div class="text-3xl font-bold text-white">{{ stats.total_feedbacks }}</div>
+                </div>
+                <div class="text-white/50">
+                    <i class="fas fa-comments fa-2x"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Today's Feedback Card -->
+        <div class="bg-yellow-500 rounded-lg shadow p-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="text-sm font-medium text-white/75 mb-1">Feedback Today</div>
+                    <div class="text-3xl font-bold text-white">{{ stats.feedback_today }}</div>
+                </div>
+                <div class="text-white/50">
+                    <i class="fas fa-calendar-day fa-2x"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Monthly Feedback Card -->
+        <div class="bg-green-500 rounded-lg shadow p-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="text-sm font-medium text-white/75 mb-1">This Month</div>
+                    <div class="text-3xl font-bold text-white">{{ stats.feedback_this_month }}</div>
+                </div>
+                <div class="text-white/50">
+                    <i class="fas fa-calendar-alt fa-2x"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Feedback List -->
+    <div class="bg-white rounded-lg shadow">
+        <div class="p-6">
+            <h3 class="text-lg font-medium text-gray-900 mb-4">
+                <i class="fas fa-table mr-2"></i>
+                Complaint Feedback List
+            </h3>
+            <div class="overflow-x-auto">
+                <table class="min-w-full border border-gray-200 rounded-lg" id="feedbackTable">
+                    <thead class="bg-gray-100">
+                        <tr>
+                            <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
+                            <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Rating</th>
+                            <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Feedback</th>
+                            <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        {% for feedback in feedbacks %}
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-4 py-2 whitespace-nowrap text-sm text-gray-900">
+                                {{ feedback.name|default:"Anonymous" }}
+                            </td>
+                            <td class="px-4 py-2 whitespace-nowrap text-sm text-gray-900">
+                                <div class="text-yellow-400 flex items-center">
+                                    {% if feedback.rating %}
+                                        {% for i in "12345"|make_list %}
+                                            {% if forloop.counter <= feedback.rating %}
+                                                <i class="fas fa-star"></i>
+                                            {% else %}
+                                                <i class="far fa-star text-gray-300"></i>
+                                            {% endif %}
+                                        {% endfor %}
+                                        <span class="ml-2 text-gray-600">({{ feedback.rating }})</span>
+                                    {% else %}
+                                        <span class="text-gray-600">Not rated</span>
+                                    {% endif %}
+                                </div>
+                            </td>
+                                                        <td class="px-4 py-2 text-sm text-gray-900">{{ feedback.message|default:'No feedback provided' }}</td>
+                            <td class="px-4 py-2 whitespace-nowrap text-sm text-gray-900">
+                                <form method="post" action="{% url 'core:delete_feedback' feedback.id %}" class="inline">
+                                    {% csrf_token %}
+                                    <button type="submit" class="text-red-600 hover:text-red-900" onclick="return confirm('Are you sure you want to delete this feedback?');">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="px-4 py-8 text-center text-sm text-gray-500">
+                                No feedback found.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script type="text/javascript" src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
+<script type="text/javascript" src="https://cdn.datatables.net/1.11.5/js/dataTables.tailwind.min.js"></script>
+<script>
+    $(document).ready(function() {
+        $('#feedbackTable').DataTable({
+            order: [[1, 'desc']], // Sort by rating column descending
+            pageLength: 10,
+            lengthMenu: [[10, 25, 50, -1], [10, 25, 50, "All"]],
+            responsive: true,
+            dom: '<"flex flex-col md:flex-row justify-between items-center mb-4"<"flex-none md:w-auto"l><"flex-grow md:w-auto"f>>rt<"flex flex-col md:flex-row justify-between items-center mt-4"<"flex-none md:w-auto"i><"flex-grow md:w-auto"p>>',
+            language: {
+                search: "_INPUT_",
+                searchPlaceholder: "Search feedback...",
+                lengthMenu: "Show _MENU_ entries",
+                info: "Showing _START_ to _END_ of _TOTAL_ entries",
+                infoEmpty: "Showing 0 to 0 of 0 entries",
+                infoFiltered: "(filtered from _MAX_ total entries)"
+            },
+            initComplete: function() {
+                // Add Tailwind classes to DataTables elements
+                $('.dataTables_length select').addClass('rounded-md border-gray-300 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50');
+                $('.dataTables_filter input').addClass('rounded-md border-gray-300 shadow-sm focus:border-blue-300 focus:ring focus:ring-blue-200 focus:ring-opacity-50');
+                $('.dataTables_length label, .dataTables_filter label').addClass('text-sm text-gray-600');
+            }
+        });
+    });
+</script>
+{% endblock %}

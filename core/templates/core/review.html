@@ -1,0 +1,226 @@
+{% extends 'core/base.html' %}
+{% load custom_filters %}
+
+{% block title %}Feedback{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto py-12 px-4 sm:px-6 lg:px-8">
+    <!-- Header -->
+    <div class="text-center mb-12">
+        <h1 class="text-3xl font-extrabold text-gray-900 sm:text-4xl">Feedback</h1>
+        <p class="mt-3 text-xl text-gray-500">Help us improve by sharing your experience</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <!-- Feedback Form -->
+        <div class="bg-white shadow rounded-lg p-6">
+            <h2 class="text-lg font-medium text-gray-900 mb-6">Share Your Feedback</h2>
+            <form method="POST" class="space-y-6">
+                {% csrf_token %}
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="p-4 mb-4 text-sm rounded-lg {% if message.tags == 'success' %}bg-green-100 text-green-700{% else %}bg-blue-100 text-blue-700{% endif %}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+                
+                <!-- Name Field -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Name </label>
+                    {{ form.name|addclass:"block w-full px-4 py-3 rounded-md border border-gray-300 shadow-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" }}
+                </div>
+
+                <!-- Rating Field -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Rating</label>
+                    <div class="flex items-center">
+                        <div class="star-rating inline-flex flex-row-reverse">
+                            <input type="hidden" name="rating" id="selected_rating" value="{{ form.rating.value|default:'' }}">
+                            {% for i in "54321" %}
+                                <label class="cursor-pointer mx-1">
+                                    <input type="radio" name="star_rating" value="{{ i }}" class="hidden star-input" {% if form.rating.value == i %}checked{% endif %}>
+                                    <span class="text-3xl transition-colors duration-200 star-icon select-none">★</span>
+                                </label>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <style>
+                    .star-rating {
+                        display: inline-flex;
+                    }
+                    .star-icon {
+                        color: #D1D5DB;
+                        cursor: pointer;
+                        transition: color 0.2s ease;
+                    }
+                    .star-input:checked ~ label .star-icon,
+                    .star-input:checked + label .star-icon {
+                        color: #F59E0B;
+                    }
+                    .star-rating label:hover .star-icon,
+                    .star-rating label:hover ~ label .star-icon {
+                        color: #F59E0B;
+                    }
+                </style>
+
+                <script>
+                    document.addEventListener('DOMContentLoaded', function() {
+                        const starInputs = document.querySelectorAll('.star-input');
+                        const hiddenInput = document.getElementById('selected_rating');
+                        
+                        starInputs.forEach(input => {
+                            input.addEventListener('change', function() {
+                                hiddenInput.value = this.value;
+                            });
+                        });
+                    });
+                </script>
+
+                <!-- Feedback Field -->
+                <div>
+                    <label for="id_review_text" class="block text-sm font-medium text-gray-700 mb-1">Your Feedback</label>
+                    <textarea 
+                        id="id_review_text" 
+                        name="review_text" 
+                        class="w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-900 min-h-[120px] resize-y"
+                        placeholder="Share your feedback here..."
+                    >{% if form.review_text.value %}{{ form.review_text.value }}{% endif %}</textarea>
+                    {% if form.review_text.errors %}
+                        <div class="text-red-500 text-sm mt-1">{{ form.review_text.errors|join:", " }}</div>
+                    {% endif %}
+                </div>
+
+                <button type="submit" class="w-full px-6 py-3 bg-blue-600 text-white font-medium rounded-lg
+                        border border-blue-700 shadow-sm
+                        hover:bg-blue-700 hover:border-blue-800 hover:shadow
+                        focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2
+                        transition duration-200 ease-in-out">
+                    <span class="flex items-center justify-center">
+                        <span>Submit Feedback</span>
+                        <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                        </svg>
+                    </span>
+                </button>
+            </form>
+        </div>
+
+        <!-- Feedback Statistics -->
+        <div class="space-y-6">
+            <!-- Overall Rating -->
+            <div class="bg-white shadow rounded-lg p-6">
+                <h3 class="text-lg font-medium text-gray-900 mb-4">Overall Rating</h3>
+                <div class="flex items-center space-x-2">
+                    <span class="text-3xl font-bold text-gray-900">{{ stats.avg_rating|floatformat:1 }}</span>
+                    <div class="flex items-center">
+                        <div class="text-2xl">
+                            {% with ''|center:5 as range %}
+                            {% for _ in range %}
+                                <span class="{% if forloop.counter <= stats.avg_rating|floatformat:0 %}text-yellow-500{% else %}text-gray-300{% endif %}">★</span>
+                            {% endfor %}
+                            {% endwith %}
+                        </div>
+                    </div>
+                    <span class="text-sm text-gray-500">({{ stats.total_reviews }} reviews)</span>
+                </div>
+            </div>
+
+            <!-- Rating Distribution -->
+            <div class="bg-white shadow rounded-lg p-6">
+                <h3 class="text-lg font-medium text-gray-900 mb-4">Rating Distribution</h3>
+                <div class="space-y-3">
+                    <div class="flex items-center">
+                        <span class="flex items-center text-sm text-gray-600 w-10">
+                            <span class="text-yellow-500">★★★★★</span>
+                        </span>
+                        <div class="flex-1 mx-4">
+                            <div class="h-2 bg-gray-200 rounded-full">
+                                <div class="h-2 bg-yellow-400 rounded-full" style="width: {% if stats.total_reviews > 0 %}{{ stats.five_star|percentage:stats.total_reviews }}{% else %}0{% endif %}%"></div>
+                            </div>
+                        </div>
+                        <span class="text-sm text-gray-600 w-10">{{ stats.five_star }}</span>
+                    </div>
+                    <div class="flex items-center">
+                        <span class="flex items-center text-sm text-gray-600 w-10">
+                            <span class="text-yellow-500">★★★★</span><span class="text-gray-300">★</span>
+                        </span>
+                        <div class="flex-1 mx-4">
+                            <div class="h-2 bg-gray-200 rounded-full">
+                                <div class="h-2 bg-yellow-400 rounded-full" style="width: {% if stats.total_reviews > 0 %}{{ stats.four_star|percentage:stats.total_reviews }}{% else %}0{% endif %}%"></div>
+                            </div>
+                        </div>
+                        <span class="text-sm text-gray-600 w-10">{{ stats.four_star }}</span>
+                    </div>
+                    <div class="flex items-center">
+                        <span class="flex items-center text-sm text-gray-600 w-10">
+                            <span class="text-yellow-500">★★★</span><span class="text-gray-300">★★</span>
+                        </span>
+                        <div class="flex-1 mx-4">
+                            <div class="h-2 bg-gray-200 rounded-full">
+                                <div class="h-2 bg-yellow-400 rounded-full" style="width: {% if stats.total_reviews > 0 %}{{ stats.three_star|percentage:stats.total_reviews }}{% else %}0{% endif %}%"></div>
+                            </div>
+                        </div>
+                        <span class="text-sm text-gray-600 w-10">{{ stats.three_star }}</span>
+                    </div>
+                    <div class="flex items-center">
+                        <span class="flex items-center text-sm text-gray-600 w-10">
+                            <span class="text-yellow-500">★★</span><span class="text-gray-300">★★★</span>
+                        </span>
+                        <div class="flex-1 mx-4">
+                            <div class="h-2 bg-gray-200 rounded-full">
+                                <div class="h-2 bg-yellow-400 rounded-full" style="width: {% if stats.total_reviews > 0 %}{{ stats.two_star|percentage:stats.total_reviews }}{% else %}0{% endif %}%"></div>
+                            </div>
+                        </div>
+                        <span class="text-sm text-gray-600 w-10">{{ stats.two_star }}</span>
+                    </div>
+                    <div class="flex items-center">
+                        <span class="flex items-center text-sm text-gray-600 w-10">
+                            <span class="text-yellow-500">★</span><span class="text-gray-300">★★★★</span>
+                        <div class="flex-1 mx-4">
+                            <div class="h-2 bg-gray-200 rounded-full">
+                                <div class="h-2 bg-yellow-400 rounded-full" style="width: {% if stats.total_reviews > 0 %}{{ stats.one_star|percentage:stats.total_reviews }}{% else %}0{% endif %}%"></div>
+                            </div>
+                        </div>
+                        <span class="text-sm text-gray-600 w-10">{{ stats.one_star }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Feedback -->
+    {% if feedbacks %}
+    <div class="mt-12">
+        <h2 class="text-lg font-medium text-gray-900 mb-6">Recent Feedback</h2>
+        <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {% for feedback in feedbacks %}
+            <div class="bg-white shadow rounded-lg p-6">
+                <div class="flex items-start">
+                    <div class="flex-shrink-0">
+                        <div class="w-10 h-10 rounded-full bg-blue-500 flex items-center justify-center text-white font-semibold">
+                            {{ feedback.name|default:"A"|slice:":1"|upper }}
+                        </div>
+                    </div>
+                    <div class="ml-4">
+                        <h4 class="text-lg font-medium text-gray-900">{{ feedback.name|default:"Anonymous" }}</h4>
+                        <div class="mt-1 flex items-center">
+                            {% with ''|center:5 as range %}
+                            {% for _ in range %}
+                                <span class="{% if forloop.counter <= feedback.rating %}text-yellow-500{% else %}text-gray-300{% endif %}">★</span>
+                            {% endfor %}
+                            {% endwith %}
+                        </div>
+                        <p class="mt-2 text-gray-600">{{ feedback.comment }}</p>
+                        <p class="mt-2 text-sm text-gray-500">{{ feedback.created_at|date:"F j, Y" }}</p>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

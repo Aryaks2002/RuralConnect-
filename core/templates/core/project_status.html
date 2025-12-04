@@ -1,0 +1,110 @@
+{% extends 'core/base.html' %}
+
+{% block content %}
+<div class="container mx-auto">
+    <div class="mb-8 text-center">
+        <h1 class="text-3xl font-bold text-gray-800 mb-4">Village Development Projects</h1>
+        <p class="text-gray-600 max-w-2xl mx-auto mb-4">Track the progress of ongoing development projects in our village.</p>
+        <p class="text-gray-600 max-w-2xl mx-auto">These initiatives aim to improve infrastructure, education, healthcare, and overall quality of life for our community.</p>
+        
+        <!-- Quick Stats -->
+        <div class="flex justify-center items-center mt-8 mb-12">
+            <div class="bg-white rounded-lg shadow-lg p-8 transform hover:scale-105 transition-transform duration-200 w-full max-w-md">
+                <div class="text-blue-600 mb-4">
+                    <svg class="w-12 h-12 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                    </svg>
+                </div>
+                <div class="text-center space-y-3">
+                    <p class="text-4xl font-bold text-gray-800">{{ stats.total_projects }}</p>
+                    <p class="text-xl text-gray-600">Total Projects</p>
+                    <div class="flex items-center justify-center gap-6 mt-4 text-sm">
+                        <span class="inline-flex items-center text-blue-600 bg-blue-50 px-4 py-2 rounded-full">
+                            <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M10 12a2 2 0 100-4 2 2 0 000 4z" />
+                                <path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd" />
+                            </svg>
+                            {{ stats.in_progress }} Active
+                        </span>
+                        <span class="inline-flex items-center text-green-600 bg-green-50 px-4 py-2 rounded-full">
+                            <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+                            </svg>
+                            {{ stats.completed }} Done
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Projects Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+        {% for project in projects %}
+        <div class="bg-white rounded-lg shadow-lg overflow-hidden transform hover:scale-102 transition-transform duration-200">
+            <div class="p-6">
+                <!-- Project Title and Status -->
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-xl font-semibold text-gray-800">{{ project.title }}</h3>
+                    <span class="px-3 py-1 rounded-full text-sm font-medium
+                        {% if project.status == 'Completed' %}bg-green-100 text-green-800
+                        {% elif project.status == 'In Progress' %}bg-blue-100 text-blue-800
+                        {% elif project.status == 'Delayed' %}bg-red-100 text-red-800
+                        {% elif project.status == 'On Hold' %}bg-yellow-100 text-yellow-800
+                        {% else %}bg-gray-100 text-gray-800{% endif %}">
+                        {{ project.get_status_display }}
+                    </span>
+                </div>
+
+                <!-- Description -->
+                <p class="text-gray-600 mb-6">{{ project.description|truncatewords:30 }}</p>
+
+                <!-- Progress Bar -->
+                <div class="mb-6">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-sm font-medium text-gray-600">Project Progress</span>
+                        <span class="text-sm font-medium text-blue-600">{{ project.progress_percentage }}%</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-2.5">
+                        <div class="bg-blue-600 h-2.5 rounded-full transition-all duration-500" 
+                             style="width: {{ project.progress_percentage }}%"></div>
+                    </div>
+                </div>
+
+                <!-- Timeline and Location -->
+                <div class="grid grid-cols-2 gap-4 text-sm">
+                    <div>
+                        <p class="text-gray-600">Start Date</p>
+                        <p class="font-medium text-gray-800">{{ project.start_date|date:"M d, Y" }}</p>
+                    </div>
+                    <div>
+                        <p class="text-gray-600">Expected Completion</p>
+                        <p class="font-medium {% if project.is_delayed %}text-red-600{% else %}text-gray-800{% endif %}">
+                            {{ project.end_date|date:"M d, Y" }}
+                        </p>
+                    </div>
+                    <div>
+                        <p class="text-gray-600">Location</p>
+                        <p class="font-medium text-gray-800">{{ project.location }}</p>
+                    </div>
+                    <div>
+                        <p class="text-gray-600">Beneficiaries</p>
+                        <p class="font-medium text-gray-800">{{ project.beneficiaries }} people</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-span-full text-center py-12">
+            <div class="text-gray-400">
+                <svg class="w-16 h-16 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                </svg>
+                <p class="text-xl">No projects available at the moment.</p>
+                <p class="text-sm mt-2">Check back later for updates on village development initiatives.</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

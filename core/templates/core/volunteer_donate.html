@@ -1,0 +1,63 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Volunteer Donation - RuralConnect{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50 py-12">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Page Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-bold text-gray-900">Support Our Cause</h1>
+            <p class="mt-4 text-lg text-gray-600">When you volunteer, you contribute not just your time, but your heart to the cause.</p>
+        </div>
+
+        <!-- volunteer Form Card -->
+        <div class="bg-white rounded-lg shadow-lg overflow-hidden">
+            <div class="px-6 py-8">
+                {% if messages %}
+                <div class="mb-6">
+                    {% for message in messages %}
+                    <div class="p-4 rounded-lg {% if message.tags == 'success' %}bg-green-50 text-green-700{% else %}bg-red-50 text-red-700{% endif %}">
+                        {{ message }}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <form method="post" class="space-y-6">
+                    {% csrf_token %}
+                    
+                    <!-- Volunteer Selection -->
+                   
+
+        <!-- Additional Information -->
+        <div class="mt-8 text-center">
+            <div class="bg-white rounded-lg shadow-sm p-6">
+                
+                <div class="flex items-center space-x-2 bg-green-100 text-green-800 p-3 rounded-lg mb-8">
+  <!-- Icon -->
+  <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+  </svg>
+  
+  <!-- Text -->
+  <span class="text-lg font-medium">
+    Thank you for your contribution. If any available work comes up, we will inform you.
+  </span>
+</div>
+
+                <div class="text-gray-600 space-y-4">
+                    
+                    <ul class="list-disc list-inside space-y-4">
+                        <li>Support more community initiatives</li>
+                        <li>Expand our volunteer programs</li>
+                        <li>Make a bigger impact in rural development</li>
+                        <li>Sustain long-term community projects</li>
+                    </ul>
+                    
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

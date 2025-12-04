@@ -1,0 +1,169 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Welcome Banner -->
+    <div class="bg-white shadow-sm rounded-lg p-6">
+        <h1 class="text-2xl font-bold text-gray-900">Admin Dashboard</h1>
+        <p class="mt-1 text-gray-600">Manage and monitor community activities</p>
+    </div>
+
+    <!-- Statistics Overview -->
+    <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <!-- Complaints Stats -->
+        <div class="bg-white overflow-hidden shadow-sm rounded-lg">
+            <div class="p-5">
+                <h3 class="text-lg font-medium text-gray-900 mb-4">Complaints</h3>
+                <div class="space-y-3">
+                    <div class="flex justify-between">
+                        <span class="text-gray-600">Total</span>
+                        <span class="font-medium">{{ complaints_stats.total }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-yellow-600">Pending</span>
+                        <span class="font-medium">{{ complaints_stats.pending }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-blue-600">In Review</span>
+                        <span class="font-medium">{{ complaints_stats.in_review }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-green-600">Resolved</span>
+                        <span class="font-medium">{{ complaints_stats.resolved }}</span>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <a href="{% url 'admin_complaints' %}" class="text-blue-600 hover:text-blue-800 text-sm font-medium">
+                        Manage Complaints →
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Events Stats -->
+        <div class="bg-white overflow-hidden shadow-sm rounded-lg">
+            <div class="p-5">
+                <h3 class="text-lg font-medium text-gray-900 mb-4">Events</h3>
+                <div class="space-y-3">
+                    <div class="flex justify-between">
+                        <span class="text-gray-600">Total</span>
+                        <span class="font-medium">{{ events_stats.total }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-blue-600">Upcoming</span>
+                        <span class="font-medium">{{ events_stats.upcoming }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-red-600">Urgent</span>
+                        <span class="font-medium">{{ events_stats.urgent }}</span>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <a href="{% url 'admin_events' %}" class="text-blue-600 hover:text-blue-800 text-sm font-medium">
+                        Manage Events →
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Projects Stats -->
+        <div class="bg-white overflow-hidden shadow-sm rounded-lg">
+            <div class="p-5">
+                <h3 class="text-lg font-medium text-gray-900 mb-4">Projects</h3>
+                <div class="space-y-3">
+                    <div class="flex justify-between">
+                        <span class="text-gray-600">Total</span>
+                        <span class="font-medium">{{ projects_stats.total }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-blue-600">Active</span>
+                        <span class="font-medium">{{ projects_stats.active }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-green-600">Completed</span>
+                        <span class="font-medium">{{ projects_stats.completed }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-red-600">Delayed</span>
+                        <span class="font-medium">{{ projects_stats.delayed }}</span>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <a href="{% url 'admin_projects' %}" class="text-blue-600 hover:text-blue-800 text-sm font-medium">
+                        Manage Projects →
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <a href="{% url 'admin_complaints' %}" class="bg-white p-6 rounded-lg shadow-sm hover:shadow-md transition-shadow">
+            <h3 class="font-medium text-gray-900">Complaints</h3>
+            <p class="text-sm text-gray-500 mt-1">Review and respond to complaints</p>
+        </a>
+        <a href="{% url 'admin_events' %}" class="bg-white p-6 rounded-lg shadow-sm hover:shadow-md transition-shadow">
+            <h3 class="font-medium text-gray-900">Events</h3>
+            <p class="text-sm text-gray-500 mt-1">Create and manage events</p>
+        </a>
+        <a href="{% url 'admin_projects' %}" class="bg-white p-6 rounded-lg shadow-sm hover:shadow-md transition-shadow">
+            <h3 class="font-medium text-gray-900">Projects</h3>
+            <p class="text-sm text-gray-500 mt-1">Update project status</p>
+        </a>
+        <a href="{% url 'admin_volunteers' %}" class="bg-white p-6 rounded-lg shadow-sm hover:shadow-md transition-shadow">
+            <h3 class="font-medium text-gray-900">Volunteers</h3>
+            <p class="text-sm text-gray-500 mt-1">Manage volunteer activities</p>
+        </a>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <!-- Recent Feedback -->
+        <div class="bg-white shadow-sm rounded-lg">
+            <div class="px-6 py-5 border-b border-gray-200">
+                <h3 class="text-lg font-medium leading-6 text-gray-900">Recent Feedback</h3>
+            </div>
+            <div class="divide-y divide-gray-200">
+                {% for feedback in recent_feedback %}
+                <div class="px-6 py-4">
+                    <div class="flex justify-between">
+                        <div>
+                            <h4 class="text-sm font-medium text-gray-900">{{ feedback.name|default:"Anonymous" }}</h4>
+                            <p class="text-sm text-gray-500">{{ feedback.comment|truncatechars:100 }}</p>
+                        </div>
+                        <div class="text-yellow-400">{{ feedback.rating_stars }}</div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="px-6 py-4 text-sm text-gray-500">No recent feedback</div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Recent Donations -->
+        <div class="bg-white shadow-sm rounded-lg">
+            <div class="px-6 py-5 border-b border-gray-200">
+                <h3 class="text-lg font-medium leading-6 text-gray-900">Recent Donations</h3>
+            </div>
+            <div class="divide-y divide-gray-200">
+                {% for donation in recent_donations %}
+                <div class="px-6 py-4">
+                    <div class="flex justify-between">
+                        <div>
+                            <h4 class="text-sm font-medium text-gray-900">{{ donation.name }}</h4>
+                            <p class="text-sm text-gray-500">{{ donation.donated_at|date:"F d, Y" }}</p>
+                        </div>
+                        <span class="text-green-600 font-medium">₹{{ donation.amount }}</span>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="px-6 py-4 text-sm text-gray-500">No recent donations</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

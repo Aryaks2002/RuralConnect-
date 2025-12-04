@@ -1,0 +1,75 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Citizen Dashboard{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Welcome Section -->
+    <div class="bg-white shadow rounded-lg p-6">
+        <h2 class="text-2xl font-semibold text-gray-800 mb-4">Welcome to Rural Connect</h2>
+        <p class="text-gray-600">Stay informed about your community's development and contribute to its growth.</p>
+    </div>
+
+    <!-- Latest Events -->
+    <div class="bg-white shadow rounded-lg p-6">
+        <h3 class="text-xl font-semibold text-gray-800 mb-4">Latest Events</h3>
+        {% if latest_events %}
+            <div class="space-y-4">
+                {% for event in latest_events %}
+                <div class="border-l-4 border-blue-500 pl-4">
+                    <h4 class="font-medium">{{ event.title }}</h4>
+                    <p class="text-sm text-gray-600">{{ event.date|date:"F d, Y" }} at {{ event.time|time:"g:i A" }}</p>
+                    {% if event.is_urgent %}
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                            Urgent
+                        </span>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="text-gray-500">No upcoming events at the moment.</p>
+        {% endif %}
+    </div>
+
+    <!-- Recent Complaints -->
+    <div class="bg-white shadow rounded-lg p-6">
+        <h3 class="text-xl font-semibold text-gray-800 mb-4">Recent Complaints</h3>
+        {% if recent_complaints %}
+            <div class="space-y-4">
+                {% for complaint in recent_complaints %}
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="font-medium">{{ complaint.category }}</p>
+                        <p class="text-sm text-gray-600">Status: {{ complaint.status }}</p>
+                    </div>
+                    <span class="text-sm text-gray-500">{{ complaint.created_at|timesince }} ago</span>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="text-gray-500">No recent complaints.</p>
+        {% endif %}
+    </div>
+
+    <!-- Ongoing Projects -->
+    <div class="bg-white shadow rounded-lg p-6">
+        <h3 class="text-xl font-semibold text-gray-800 mb-4">Ongoing Projects</h3>
+        {% if ongoing_projects %}
+            <div class="space-y-4">
+                {% for project in ongoing_projects %}
+                <div class="border-l-4 border-green-500 pl-4">
+                    <h4 class="font-medium">{{ project.title }}</h4>
+                    <div class="flex items-center space-x-4">
+                        <p class="text-sm text-gray-600">Progress: {{ project.progress_percentage }}%</p>
+                        <p class="text-sm text-gray-600">Priority: {{ project.get_priority_display }}</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="text-gray-500">No ongoing projects at the moment.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

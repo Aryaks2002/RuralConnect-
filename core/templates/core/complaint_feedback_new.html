@@ -1,0 +1,372 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Submit Complaint Feedback{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-50">
+    <div class="container mx-auto py-12 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-3xl mx-auto">
+            <!-- Complaint Summary Card -->
+            <div class="bg-white rounded-xl shadow-lg overflow-hidden mb-8">
+                <div class="bg-gradient-to-r from-blue-600 to-indigo-600 py-6 px-6 sm:px-10">
+                    <h2 class="text-xl font-semibold text-white mb-1">Complaint #{{ complaint.id }}</h2>
+                    <p class="text-blue-100">{{ complaint.category }}</p>
+                </div>
+                <div class="p-6">
+                    <dl class="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2">
+                        <div class="sm:col-span-1">
+                            <dt class="text-sm font-medium text-gray-500">Status</dt>
+                            <dd class="mt-1">
+                                <span class="px-2 py-1 text-sm inline-flex font-medium rounded-full
+                                    {% if complaint.status == 'Resolved' %}bg-green-100 text-green-800
+                                    {% elif complaint.status == 'In Review' %}bg-yellow-100 text-yellow-800
+                                    {% elif complaint.status == 'Rejected' %}bg-red-100 text-red-800
+                                    {% else %}bg-gray-100 text-gray-800{% endif %}">
+                                    {{ complaint.status }}
+                                </span>
+                            </dd>
+                        </div>
+                        <div class="sm:col-span-1">
+                            <dt class="text-sm font-medium text-gray-500">Submitted</dt>
+                            <dd class="mt-1 text-sm text-gray-900">{{ complaint.created_at|date:"M d, Y" }}</dd>
+                        </div>
+                        <div class="sm:col-span-2">
+                            <dt class="text-sm font-medium text-gray-500">Description</dt>
+                            <dd class="mt-1 text-sm text-gray-900">{{ complaint.description }}</dd>
+                        </div>
+                    </dl>
+                </div>
+            </div>
+
+            <!-- Feedback Form Card -->
+            <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+                <div class="bg-gradient-to-r from-blue-600 to-indigo-600 py-6 px-6 sm:px-10">
+                    <h2 class="text-xl font-semibold text-white">Submit Your Feedback</h2>
+                    <p class="text-blue-100 mt-1">Help us improve by sharing your thoughts</p>
+                </div>
+
+                <div class="p-6 sm:p-8">
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="mb-6 bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded-lg">
+                                <p class="text-center font-medium">{{ message }}</p>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <form method="post" class="space-y-6">
+                        {% csrf_token %}
+                        
+                        {% if form.non_field_errors %}
+                            <div class="rounded-md bg-red-50 p-4">
+                                <div class="flex">
+                                    <div class="ml-3">
+                                        <h3 class="text-sm font-medium text-red-800">
+                                            {{ form.non_field_errors }}
+                                        </h3>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endif %}
+
+                        <!-- Name Field -->
+                        <div class="form-group">
+                            <label for="{{ form.name.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-1">
+                                {{ form.name.label }}
+                            </label>
+                            {{ form.name }}
+                            {% if form.name.help_text %}
+                                <p class="mt-1 text-sm text-gray-500">{{ form.name.help_text }}</p>
+                            {% endif %}
+                            {% if form.name.errors %}
+                                <p class="mt-2 text-sm text-red-600">{{ form.name.errors|join:", " }}</p>
+                            {% endif %}
+                        </div>
+
+                        <!-- Rating Field -->
+                        <!-- Rating Field -->
+<div class="form-group">
+    <label class="block text-sm font-medium text-gray-700 mb-2">Rating</label>
+    <div class="star-rating-wrapper">
+        {{ form.rating }}
+        <div class="star-rating" data-rating="{{ form.rating.value|default:0 }}">
+            <i class="fas fa-star text-2xl cursor-pointer" data-value="5" title="5 stars"></i>
+            <i class="fas fa-star text-2xl cursor-pointer" data-value="4" title="4 stars"></i>
+            <i class="fas fa-star text-2xl cursor-pointer" data-value="3" title="3 stars"></i>
+            <i class="fas fa-star text-2xl cursor-pointer" data-value="2" title="2 stars"></i>
+            <i class="fas fa-star text-2xl cursor-pointer" data-value="1" title="1 star"></i>
+        </div>
+        {% if form.rating.errors %}
+            <p class="mt-2 text-sm text-red-600">{{ form.rating.errors|join:", " }}</p>
+        {% endif %}
+    </div>
+</div>
+
+
+
+                        <!-- Message Field -->
+                        <div class="form-group">
+                            <label for="{{ form.message.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-1">
+                                Your Feedback
+                            </label>
+                            {{ form.message }}
+                            {% if form.message.help_text %}
+                                <p class="mt-1 text-sm text-gray-500">{{ form.message.help_text }}</p>
+                            {% endif %}
+                            {% if form.message.errors %}
+                                <p class="mt-2 text-sm text-red-600">{{ form.message.errors|join:", " }}</p>
+                            {% endif %}
+                        </div>
+
+                        <!-- Buttons -->
+                        <div class="flex justify-end space-x-3 pt-4">
+                            <a href="{% url 'complaint_status' %}" 
+                               class="px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                                Cancel
+                            </a>
+                            <button type="submit"
+                                    class="px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                                Submit Feedback
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .form-group {
+        @apply relative transition-all duration-200;
+    }
+
+    .form-group:hover {
+        transform: translateY(-1px);
+    }
+
+    input[type="text"],
+    textarea {
+        @apply w-full px-4 py-3 rounded-lg border border-gray-300 
+               focus:border-blue-500 focus:ring focus:ring-blue-200 
+               focus:ring-opacity-50 transition-all duration-200;
+    }
+
+    textarea {
+        min-height: 120px;
+        resize: vertical;
+    }
+
+    textarea::-webkit-scrollbar {
+        width: 8px;
+    }
+
+    textarea::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 4px;
+    }
+
+    textarea::-webkit-scrollbar-thumb {
+        background: #2563eb;
+        border-radius: 4px;
+    }
+
+    textarea::-webkit-scrollbar-thumb:hover {
+        background: #1d4ed8;
+    }
+
+   /* Star Rating styles */
+.star-rating-wrapper {
+    padding: 0.5rem 0;
+}
+
+.star-rating {
+    display: flex;
+    flex-direction: row;
+    gap: 0.5rem;
+    justify-content: flex-start;
+}
+
+.star-rating i {
+    color: #D1D5DB; /* gray-300 */
+    transition: all 0.2s ease-in-out;
+}
+
+.star-rating i.active,
+.star-rating i:hover,
+.star-rating i:hover ~ i {
+    color: #FBBF24; /* yellow-400 */
+}document.addEventListener('DOMContentLoaded', function() {
+    const starRating = document.querySelector('.star-rating');
+    const ratingInput = document.getElementById('id_rating_hidden');
+    
+    if (!starRating || !ratingInput) return;
+
+    function updateStars(rating) {
+        const stars = starRating.querySelectorAll('i');
+        stars.forEach(star => {
+            const value = parseInt(star.dataset.value);
+            if (value <= rating) {
+                star.classList.add('active');
+            } else {
+                star.classList.remove('active');
+            }
+        });
+        ratingInput.value = rating || '';
+    }
+
+    // Set initial rating if exists
+    const initialRating = parseInt(starRating.dataset.rating) || 0;
+    if (initialRating > 0) {
+        updateStars(initialRating);
+    }
+
+    // Handle star clicks
+    starRating.addEventListener('click', function(e) {
+        const star = e.target.closest('i');
+        if (!star) return;
+
+        const rating = parseInt(star.dataset.value);
+        updateStars(rating);
+    });
+
+    // Handle form submission
+    const form = starRating.closest('form');
+    if (form) {
+        form.addEventListener('submit', function(e) {
+            if (!ratingInput.value) {
+                e.preventDefault();
+                const errorMsg = document.createElement('p');
+                errorMsg.className = 'mt-2 text-sm text-red-600';
+                errorMsg.textContent = 'Please select a rating';
+                
+                // Remove any existing error message
+                const existingError = starRating.parentNode.querySelector('.text-red-600');
+                if (existingError) existingError.remove();
+                
+                starRating.parentNode.appendChild(errorMsg);
+            }
+        });
+    }
+});
+<div class="form-group">
+    <label class="block text-sm font-medium text-gray-700 mb-2">Rating</label>
+    <div class="star-rating-wrapper">
+        {{ form.rating }}
+        <div class="star-rating" data-rating="{{ form.rating.value|default:0 }}">
+            <i class="fas fa-star text-2xl cursor-pointer" data-value="5" title="5 stars"></i>
+            <i class="fas fa-star text-2xl cursor-pointer" data-value="4" title="4 stars"></i>
+            <i class="fas fa-star text-2xl cursor-pointer" data-value="3" title="3 stars"></i>
+            <i class="fas fa-star text-2xl cursor-pointer" data-value="2" title="2 stars"></i>
+            <i class="fas fa-star text-2xl cursor-pointer" data-value="1" title="1 star"></i>
+        </div>
+        {% if form.rating.errors %}
+            <p class="mt-2 text-sm text-red-600">{{ form.rating.errors|join:", " }}</p>
+        {% endif %}
+    </div>
+</div><div class="form-group">
+    <label class="block text-sm font-medium text-gray-700 mb-2">Rating</label>
+    <div class="star-rating-wrapper">
+        {{ form.rating }}
+        <div class="star-rating" data-rating="{{ form.rating.value|default:0 }}">
+            <i class="fas fa-star text-2xl cursor-pointer" data-value="5" title="5 stars"></i>
+            <i class="fas fa-star text-2xl cursor-pointer" data-value="4" title="4 stars"></i>
+            <i class="fas fa-star text-2xl cursor-pointer" data-value="3" title="3 stars"></i>
+            <i class="fas fa-star text-2xl cursor-pointer" data-value="2" title="2 stars"></i>
+            <i class="fas fa-star text-2xl cursor-pointer" data-value="1" title="1 star"></i>
+        </div>
+        {% if form.rating.errors %}
+            <p class="mt-2 text-sm text-red-600">{{ form.rating.errors|join:", " }}</p>
+        {% endif %}
+    </div>
+</div><div class="form-group">
+    <label class="block text-sm font-medium text-gray-700 mb-2">Rating</label>
+    <div class="star-rating-wrapper">
+        {{ form.rating }}
+        <div class="star-rating" data-rating="{{ form.rating.value|default:0 }}">
+            <i class="fas fa-star text-2xl cursor-pointer" data-value="5" title="5 stars"></i>
+            <i class="fas fa-star text-2xl cursor-pointer" data-value="4" title="4 stars"></i>
+            <i class="fas fa-star text-2xl cursor-pointer" data-value="3" title="3 stars"></i>
+            <i class="fas fa-star text-2xl cursor-pointer" data-value="2" title="2 stars"></i>
+            <i class="fas fa-star text-2xl cursor-pointer" data-value="1" title="1 star"></i>
+        </div>
+        {% if form.rating.errors %}
+            <p class="mt-2 text-sm text-red-600">{{ form.rating.errors|join:", " }}</p>
+        {% endif %}
+    </div>
+</div><div class="form-group">
+    <label class="block text-sm font-medium text-gray-700 mb-2">Rating</label>
+    <div class="star-rating-wrapper">
+        {{ form.rating }}
+        <div class="star-rating" data-rating="{{ form.rating.value|default:0 }}">
+            <i class="fas fa-star text-2xl cursor-pointer" data-value="5" title="5 stars"></i>
+            <i class="fas fa-star text-2xl cursor-pointer" data-value="4" title="4 stars"></i>
+            <i class="fas fa-star text-2xl cursor-pointer" data-value="3" title="3 stars"></i>
+            <i class="fas fa-star text-2xl cursor-pointer" data-value="2" title="2 stars"></i>
+            <i class="fas fa-star text-2xl cursor-pointer" data-value="1" title="1 star"></i>
+        </div>
+        {% if form.rating.errors %}
+            <p class="mt-2 text-sm text-red-600">{{ form.rating.errors|join:", " }}</p>
+        {% endif %}
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const starRating = document.querySelector('.star-rating');
+    const ratingInput = document.getElementById('id_rating_hidden');
+    
+    if (!starRating || !ratingInput) return;
+
+    function updateStars(rating) {
+        const stars = starRating.querySelectorAll('i');
+        stars.forEach(star => {
+            const value = parseInt(star.dataset.value);
+            if (value <= rating) {
+                star.classList.add('active');
+            } else {
+                star.classList.remove('active');
+            }
+        });
+        ratingInput.value = rating || '';
+    }
+
+    // Set initial rating if exists
+    const initialRating = parseInt(starRating.dataset.rating) || 0;
+    if (initialRating > 0) {
+        updateStars(initialRating);
+    }
+
+    // Handle star clicks
+    starRating.addEventListener('click', function(e) {
+        const star = e.target.closest('i');
+        if (!star) return;
+
+        const rating = parseInt(star.dataset.value);
+        updateStars(rating);
+    });
+
+    // Handle form submission
+    const form = starRating.closest('form');
+    if (form) {
+        form.addEventListener('submit', function(e) {
+            if (!ratingInput.value) {
+                e.preventDefault();
+                const errorMsg = document.createElement('p');
+                errorMsg.className = 'mt-2 text-sm text-red-600';
+                errorMsg.textContent = 'Please select a rating';
+                
+                // Remove any existing error message
+                const existingError = starRating.parentNode.querySelector('.text-red-600');
+                if (existingError) existingError.remove();
+                
+                starRating.parentNode.appendChild(errorMsg);
+            }
+        });
+    }
+});
+</script>
+{% endblock %}
+{% endblock %}
